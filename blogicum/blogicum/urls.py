@@ -23,3 +23,10 @@ urlpatterns = [
     ),
     path('', include('blog.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+if settings.LOCAL_DEMO:
+    from django.views.static import serve
+
+    urlpatterns.append(path(
+        'media/<path:path>', serve, {'document_root': settings.MEDIA_ROOT}
+    ))

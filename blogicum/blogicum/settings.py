@@ -111,3 +111,5 @@ MEDIA_ROOT = BASE_DIR / 'media'
 EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
 EMAIL_FILE_PATH = BASE_DIR / 'sent_emails'
 BOOTSTRAP5 = {'css_url': STATIC_URL + 'css/bootstrap.min.css'}
+
+LOCAL_DEMO = os.getenv('BLOGICUM_LOCAL_DEMO') == '1'

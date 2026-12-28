@@ -13,7 +13,7 @@ from .models import Category, Post, User
 def visible_posts(owner=None):
     """Автор видит свои скрытые записи в профиле и по прямой ссылке."""
     condition = Q(
-        is_published=True, category__is_published=True,
+        is_archived=False, is_published=True, category__is_published=True,
         pub_date__lte=timezone.now(),
     )
     if owner and owner.is_authenticated:
@@ -49,8 +49,10 @@ def category_posts(request, category_slug):
 
 def profile(request, username):
     author = get_object_or_404(User, username=username)
-    posts = visible_posts(request.user).filter(author=author)
-    return render(request, 'blog/profile.html', {
+    posts = visible_posts(request.user).filter(
+        author=author, is_archived=False
+    )
+    return render(request, 'blog/author_profile.html', {
         'profile': author, 'page_obj': post_page(request, posts),
     })
 
@@ -68,7 +70,7 @@ def edit_profile(request):
 
 
 def render_detail(request, post, form):
-    return render(request, 'blog/detail.html', {
+    return render(request, 'blog/post_detail.html', {
         'post': post,
         'comments': post.comments.select_related('author'),
         'form': form,
@@ -145,3 +147,24 @@ def manage_comment(request, post_id, comment_id, delete=False):
     return render(request, 'blog/comment.html', {
         'form': form, 'comment': comment,
     })
+
+
+@login_required
+def archive(request):
+    posts = Post.objects.filter(
+        author=request.user, is_archived=True
+    ).select_related('author', 'category', 'location')
+    return render(request, 'blog/archive.html', {
+        'page_obj': post_page(request, posts),
+    })
+
+
+@login_required
+@require_POST
+def set_archive(request, post_id, archived):
+    post = get_object_or_404(Post, pk=post_id, author=request.user)
+    post.is_archived = archived
+    post.save(update_fields=['is_archived'])
+    if archived:
+        return redirect('blog:archive')
+    return redirect('blog:post_detail', post_id=post_id)

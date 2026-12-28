@@ -1,0 +1,4 @@
+<form class="d-inline" method="post" action="{% url 'blog:restore_post' post.pk %}">
+  {% csrf_token %}
+  <button class="btn btn-outline-primary btn-sm">Вернуть из архива</button>
+</form>

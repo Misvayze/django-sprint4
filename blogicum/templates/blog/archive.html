@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Мой архив{% endblock %}
+{% block content %}
+  <header class="text-center mb-4">
+    <h1>Мой архив</h1>
+    <p class="text-muted">Записи скрыты от читателей. При восстановлении сохраняются дата публикации и ограничения администратора.</p>
+    <a href="{% url 'blog:profile' user.username %}">Вернуться в профиль</a>
+  </header>
+  {% for post in page_obj %}
+    <article class="mb-5">
+      {% include "includes/post_card.html" %}
+      <div class="text-center mt-2">
+        {% include "includes/restore.html" %}
+        <a class="btn btn-sm btn-link text-danger" href="{% url 'blog:delete_post' post.pk %}">Удалить навсегда…</a>
+      </div>
+    </article>
+  {% empty %}
+    <p class="text-center">В архиве пока пусто. Откройте свою публикацию и нажмите «Скрыть в архив».</p>
+  {% endfor %}
+  {% include "includes/paginator.html" %}
+{% endblock %}

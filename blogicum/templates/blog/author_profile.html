@@ -1,0 +1,9 @@
+{% extends "blog/profile.html" %}
+{% block content %}
+  {% if user == profile %}
+    <div class="text-center mb-3">
+      <form method="get" action="{% url 'blog:archive' %}"><button class="btn btn-outline-primary btn-sm">Мой архив</button></form>
+    </div>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}
